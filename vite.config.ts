@@ -4,12 +4,14 @@ import { defineConfig } from 'vite'
 /**
  * Chunks that must never be served to an unauthenticated visitor: anything
  * that bundles the content JSON, the data layer that imports it, the layer /
- * shell / admin UI built on it, or three.js. Vite emits them under
+ * shell / admin UI built on it, the interactive demos, the Vision & Strategy page
+ * (`src/vision`, whose copy lives in its TSX), or three.js. Vite emits them under
  * `assets/private/`, and `functions/_middleware.ts` gates that directory behind
  * an investor session or an admin cookie. Everything else (`assets/*`) is the
- * public entry: router, gate page, admin login form.
+ * public entry: router, gate page, admin login form. CSS is always emitted publicly, so
+ * no copy may live in a stylesheet.
  */
-const PRIVATE_MODULE = /[\\/](content[\\/][^\\/]+\.json|src[\\/](data|layers|shell|admin)[\\/]|node_modules[\\/]three[\\/])/
+const PRIVATE_MODULE = /[\\/](content[\\/][^\\/]+\.json|src[\\/](data|layers|shell|admin|demos|vision)[\\/]|node_modules[\\/]three[\\/])/
 const isPrivateChunk = (moduleIds: readonly string[]) =>
   moduleIds.some((id) => PRIVATE_MODULE.test(id) && !/[\\/]src[\\/]admin[\\/](api|AdminGuard|LoginPage|admin\.css)/.test(id))
 
@@ -26,7 +28,10 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    // No maps in production. The private chunks' maps are gated with them, but the public entry's
+    // map is not, so `assets/index-*.js.map` would hand anyone the gate and admin-login source.
+    // `vite build` is the only consumer of this flag; dev keeps its own esbuild maps either way.
+    sourcemap: false,
     // The only chunk above 500 kB is three.js on its own (~507 kB minified, ~128 kB gzip),
     // lazy-loaded behind the shell for the attractor. Nothing else comes close.
     chunkSizeWarningLimit: 600,

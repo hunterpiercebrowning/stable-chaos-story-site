@@ -12,7 +12,7 @@ import {
   type WireLink,
 } from './api';
 import { resolveExpiry } from './expiry';
-import { describeEvent, fmtDuration, shortUa } from './format';
+import { describeEvent, fmtDuration, layerTitle, nodeLayerTitle, nodeTitle, shortUa } from './format';
 import { mockCounts, mockRequest } from './mock';
 
 const ev = (type: string, props: Record<string, unknown>, nodeId: string | null = null): AdminEvent => ({
@@ -29,14 +29,14 @@ describe('describeEvent', () => {
   it('resolves node ids to titles', () => {
     expect(describeEvent(ev('node_blur', { nodeId: 'biosecurity', dwellMs: 42_000 })).text).toBe('Left Biosecurity');
     expect(describeEvent(ev('node_blur', { nodeId: 'biosecurity', dwellMs: 42_000 })).detail).toBe('after 42s');
-    expect(describeEvent(ev('node_focus', { nodeId: 'red-teaming', via: 'nav' })).text).toBe('Focused Red Teaming');
+    expect(describeEvent(ev('node_focus', { nodeId: 'conus-coat', via: 'nav' })).text).toBe('Focused Conus Coat');
   });
   it('renders video, search, emphasis and context events', () => {
-    const play = describeEvent(ev('video_play', { nodeId: 'red-teaming', pct: 80 }));
-    expect(`${play.text} · ${play.detail}`).toBe('Played Red Teaming video · 80%');
+    const play = describeEvent(ev('video_play', { nodeId: 'conus-coat', pct: 80 }));
+    expect(`${play.text} · ${play.detail}`).toBe('Played Conus Coat video · 80%');
     const s = describeEvent(ev('search', { q: 'antenna', resultCount: 3 }));
     expect(`${s.text} · ${s.detail}`).toBe("Searched 'antenna' · 3 results");
-    expect(describeEvent(ev('emphasis_change', { value: 'security' })).text).toBe('Emphasis → Security');
+    expect(describeEvent(ev('emphasis_change', { value: 'security' })).text).toBe('Emphasis → NatSec');
     expect(describeEvent(ev('context_item_open', { nodeId: 'synbio', title: 'CSIS article', itemType: 'article' })).text).toBe(
       'Opened context item: CSIS article',
     );
@@ -47,6 +47,46 @@ describe('describeEvent', () => {
   it('falls back to the raw id and type', () => {
     expect(describeEvent(ev('node_focus', { nodeId: 'not-a-node' })).text).toBe('Focused not-a-node');
     expect(describeEvent(ev('something_new', { a: 1 })).text).toBe('something_new');
+  });
+});
+
+describe('vision ids in the admin', () => {
+  it('names the Vision & Strategy layer and its sections', () => {
+    expect(nodeTitle('vision-s03')).toBe('03 · What We Believe');
+    expect(nodeTitle('vision-home')).toBe('Overview');
+    expect(nodeTitle('vision-s09')).toBe('09 · Our Long-Term Vision');
+    expect(layerTitle('vision')).toBe('Vision & Strategy');
+    expect(nodeLayerTitle('vision-s03')).toBe('Vision & Strategy');
+    expect(nodeLayerTitle('vision-home')).toBe('Vision & Strategy');
+  });
+  it('still resolves deck ids, and passes unknown ids through', () => {
+    expect(nodeTitle('biosecurity')).toBe('Biosecurity');
+    expect(nodeTitle('conus-coat')).toBe('Conus Coat');
+    expect(layerTitle('who')).not.toBe('who');
+    expect(nodeLayerTitle('biosecurity')).not.toBe('');
+    expect(nodeLayerTitle('biosecurity')).not.toBe('Vision & Strategy');
+    expect(nodeTitle('vision-s10')).toBe('vision-s10');
+    expect(layerTitle('not-a-layer')).toBe('not-a-layer');
+    expect(nodeLayerTitle('not-a-node')).toBe('');
+    expect(nodeLayerTitle('vision-s10')).toBe('');
+    expect(nodeTitle(null)).toBe('');
+    expect(layerTitle(undefined)).toBe('');
+  });
+  it('reads a vision session as sentences in the timeline', () => {
+    const line = (e: AdminEvent) => {
+      const d = describeEvent(e);
+      return d.detail ? `${d.text} · ${d.detail}` : d.text;
+    };
+    expect(line(ev('layer_view', { layerId: 'vision' }))).toBe('Viewed Vision & Strategy');
+    expect(line(ev('node_focus', { layerId: 'vision', nodeId: 'vision-s03', via: 'scroll' }))).toBe(
+      'Focused 03 · What We Believe · via scroll',
+    );
+    expect(line(ev('node_focus', { layerId: 'vision', nodeId: 'vision-home', via: 'nav' }))).toBe('Focused Overview · via nav');
+    expect(line(ev('node_blur', { layerId: 'vision', nodeId: 'vision-s03', dwellMs: 42_000 }))).toBe(
+      'Left 03 · What We Believe · after 42s',
+    );
+    expect(line(ev('heartbeat', { layerId: 'vision', nodeId: 'vision-s07' }))).toBe('Heartbeat · on 07 · Where We Focus');
+    expect(describeEvent(ev('node_focus', { nodeId: 'vision-s03' })).nodeId).toBe('vision-s03');
   });
 });
 

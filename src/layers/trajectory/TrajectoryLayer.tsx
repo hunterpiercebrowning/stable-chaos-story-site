@@ -19,25 +19,25 @@ const BUILT: Stop[] = [
     year: '2023',
     sectors: ['systems'],
     title: 'Starling Technologies',
-    body: 'C2C, embedded AI & proprietary software accelerant.',
+    body: 'C2C, embedded AI, and proprietary software accelerant.',
   },
   {
     year: '2024',
     sectors: ['systems'],
     title: 'Fountain City Partners',
-    body: 'Airtight back-office, operations & compliance.',
+    body: 'Airtight back-office, operations, and compliance.',
   },
   {
     year: '2025',
     sectors: ['synbio'],
-    title: 'Growth Curve Bio',
-    body: 'Synthetic biology rapid iteration & biomanufacturing lab.',
+    title: 'Growth Curve',
+    body: 'Synthetic biology rapid iteration and biomanufacturing lab.',
   },
   {
     year: '2026',
     sectors: ['security'],
-    title: 'Defense / Intel Products',
-    body: "T&E with those serving our nation's most important missions.",
+    title: 'Defense Product T&E',
+    body: "Co-development with those executing our nation's critical missions.",
   },
 ];
 
@@ -49,16 +49,16 @@ const NEXT: Stop[] = [
     body: 'DNA programming, host organism editing, and exotic organism harnessing.',
   },
   {
-    year: '2026',
-    sectors: ['security'],
-    title: 'Starling Intel',
-    body: 'Full spectrum capabilities to defend critical sectors.',
-  },
-  {
     year: '2027',
     sectors: ['synbio'],
     title: 'Bioproduct Commercialization',
     body: 'Industrial applications of proteins and peptides.',
+  },
+  {
+    year: '2027',
+    sectors: ['security'],
+    title: 'Defense Product Commercialization',
+    body: 'Large-scale order fulfillment and fielding.',
   },
   {
     year: '2027',

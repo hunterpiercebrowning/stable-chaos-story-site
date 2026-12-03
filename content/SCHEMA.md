@@ -13,12 +13,17 @@ Rules that apply to **every** node file:
 - Text fields (`tagline`, `blurb`, `bullet_points`) are shown exactly as authored. An empty string
   or empty array renders nothing at all: the slot is dropped from the card and the focus panel, so a
   node may ship with only the fields it needs.
-- Image and video slots still fall back to a generated-SVG placeholder (seeded by `id`, so it is
-  stable between reloads). Fill the field to replace it.
+- Image slots still fall back to a generated-SVG placeholder (seeded by `id`, so it is stable
+  between reloads). Fill the field to replace it.
+- **Video slots do not.** An empty (or unplayable) `video_link` renders no video UI at all: no
+  poster, no play button, no ring, no "placeholder" note. Paste a link and the affordance appears
+  in the same place it always occupied. This is the whole launch story for video: ship with the
+  fields empty, fill them in one at a time.
 - `context_items` is an array of context items (shape at the bottom). Empty → the right tray shows
   its empty state.
-- `video_link` accepts a Cloudflare Stream UID (32 hex), a `*.cloudflarestream.com` URL, an
-  `r2:<key>` reference, a plain `.mp4`/`.webm` URL, or `""` (placeholder poster).
+- `video_link` accepts a Cloudflare Stream UID (32 hex), a `*.cloudflarestream.com` URL, a YouTube
+  URL, a plain `.mp4`/`.webm` URL, or `""` (no video UI). An `r2:<key>` reference parses but has no
+  player behind it yet, so it counts as empty and shows nothing.
 - Image paths are absolute web paths into `public/`, e.g. `/assets/logos/gcb-logo.svg`.
 
 ## Sectors: canonical ids
@@ -28,11 +33,11 @@ There are exactly three sectors. Everywhere a sector is referenced, use the **id
 | id | label (tags) | display title | color token |
 |---|---|---|---|
 | `synbio` | SynBio | Synthetic Bio | `--sector-synbio` `#5A9E6F` |
-| `security` | Security | Security | `--sector-security` `#E0945A` |
+| `security` | NatSec | National Security | `--sector-security` `#E0945A` |
 | `systems` | Systems | Systems | `--sector-systems` `#9B8ABF` |
 
 The loader also accepts these legacy aliases and normalizes them: `Synthetic Bio`, `synthetic bio`,
-`SynBio`, `Security`, `Systems` (any case).
+`SynBio`, `Security`, `NatSec`, `Nat Sec`, `National Security`, `Systems` (any case).
 
 ## `layers.json`
 
@@ -48,10 +53,10 @@ The loader also accepts these legacy aliases and normalizes them: `Synthetic Bio
 | `title` | shown in the stage header |
 | `shortTitle` | left nav / breadcrumb / related-strip grouping |
 | `path` | route |
-| `nodesFile` | file in this folder, or `null` (welcome) |
-| `hasDensity` | Compressed collapses this layer's `secondary` nodes |
+| `nodesFile` | file in this folder, or `null` (welcome). Informational: the loader imports the files itself. Our Holdings (`holdings`) lists both of its files |
+| `hasDensity` | The layer offers the Overview / Details toggle (shown in the top bar only while it is active). Layers without it always render compressed: their `secondary` nodes stay folded on the stage and in the nav |
 | `subtitle` | optional; shown under the stage title. Absent/empty → no subtitle |
-| `videoLink` | optional; a layer-wide video (same forms as `video_link`). Absent/empty → no play button beside the title |
+| `videoLink` | optional; a layer-wide video (same forms as `video_link`). Absent/empty → no play button beside the title. On `welcome` this is the intro film: it drives the pulsing ring in the hero, which is absent until the field is filled |
 
 ## `who-nodes.json`
 
@@ -94,6 +99,10 @@ The loader also accepts these legacy aliases and normalizes them: `Synthetic Bio
 
 ## `service-nodes.json`
 
+The service companies and their offerings. They render on the **Our Holdings** layer (`holdings`) together
+with `product-nodes.json`; every node from this file gets `kind: "service"` in the app, every node from the
+products file `kind: "product"`. Node ids must be unique across both files.
+
 | field | type | notes |
 |---|---|---|
 | `id` | string | |
@@ -109,6 +118,10 @@ The loader also accepts these legacy aliases and normalizes them: `Synthetic Bio
 Two offering ids are suffixed with their company because the bare kebab is already taken by a
 Sectors domain node: `molecular-engineering-growth-curve-bio`, `operations-fountain-city-partners`.
 
+Overview shows one hero card per company; Examples lists the offerings at the front of their sector's band,
+ahead of the products, and puts a company chip in the band header. Starling Intel and its offerings were
+removed from this file on 2026-09-16 (recoverable from git history).
+
 ## `product-nodes.json`
 
 | field | type | notes |
@@ -123,8 +136,9 @@ Sectors domain node: `molecular-engineering-growth-curve-bio`, `operations-fount
 | `gallery` | string[] | **secondary only**; 3–5 image paths; empty → generated placeholders |
 | `tagline`, `blurb`, `bullet_points`, `video_link`, `context_items` | | primary `tagline` is the summary on the Compressed card |
 
-Under Compressed density the products fold away and the three primaries render as summary cards;
-Expanded shows the sector bands, whose titles open the primary.
+On Our Holdings, Overview (Compressed) shows the three primaries as summary cards under the company
+cards; Examples (Expanded) shows the sector bands, whose titles open the primary, with the sector's
+service offerings ahead of its products.
 
 ## `background-nodes.json`
 
@@ -138,7 +152,7 @@ Expanded shows the sector bands, whose titles open the primary.
 | `source_name` | string | optional; overrides the fetched publication / YouTube channel / X author name |
 | `source_date` | string | optional; overrides the fetched date. ISO dates are formatted (`Apr 2, 2025`), anything else is shown as written |
 | `thumbnail` | string | optional; overrides the fetched image (article OG image, YouTube thumbnail, first X photo) |
-| `video_link` | string | optional. A YouTube `video_link` doubles as the source when `source_url` is empty; any other video link adds the usual Watch button under the source |
+| `video_link` | string | optional. A YouTube `video_link` doubles as the source when `source_url` is empty; any other video link adds the usual Watch button under the source. Empty → no Watch button |
 | `context_items` | ContextItem[] | optional. Not needed when `source_url` is set: the tray then says the source is in the focus panel |
 
 Previews are fetched by `GET /api/unfurl?url=` (`functions/api/unfurl.ts`): YouTube oEmbed, X's public

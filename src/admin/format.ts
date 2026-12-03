@@ -1,4 +1,5 @@
 import { getLayer, getNode } from '../data';
+import { VISION_LAYER_ID, VISION_LAYER_TITLE, getVisionSectionByNodeId, sectionLabel } from '../vision/sections';
 import type { AdminEvent } from './api';
 
 /* ── time ─────────────────────────────────────────────── */
@@ -101,28 +102,40 @@ export function fmtLocation(s: { country: string | null; region: string | null; 
 
 /* ── ids → titles ─────────────────────────────────────── */
 
+/*
+ * Deck ids resolve through the content data. Vision & Strategy ids (the
+ * `vision` layer and its `vision-*` section nodes) fall back to the page's
+ * section catalogue, so both surfaces read by title in one timeline.
+ */
+
 export function nodeTitle(id: string | null | undefined): string {
   if (!id) return '';
-  return getNode(id)?.title ?? id;
+  const node = getNode(id);
+  if (node) return node.title;
+  const section = getVisionSectionByNodeId(id);
+  return section ? sectionLabel(section) : id;
 }
 
 export function layerTitle(id: string | null | undefined): string {
   if (!id) return '';
-  return getLayer(id)?.title ?? id;
+  const layer = getLayer(id);
+  if (layer) return layer.title;
+  return id === VISION_LAYER_ID ? VISION_LAYER_TITLE : id;
 }
 
 export function nodeLayerTitle(id: string | null | undefined): string {
   const node = getNode(id ?? undefined);
-  return node ? layerTitle(node.layerId) : '';
+  if (node) return layerTitle(node.layerId);
+  return getVisionSectionByNodeId(id) ? VISION_LAYER_TITLE : '';
 }
 
 const VALUE_LABEL: Record<string, string> = {
   all: 'All',
   synbio: 'SynBio',
-  security: 'Security',
+  security: 'NatSec',
   systems: 'Systems',
   compressed: 'Overview',
-  expanded: 'Examples',
+  expanded: 'Details',
 };
 
 function labelFor(v: unknown): string {

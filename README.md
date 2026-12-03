@@ -1,10 +1,14 @@
 # Stable Chaos — Investor Story Site
 
-A private, link-gated pitch experience for **context.stablechaos.com**. Nine layers of story
+A private, link-gated pitch experience for **context.stablechaos.com**. The home page (`/`) is
+the single-scroll **Vision & Strategy** page (`src/vision/`). The original layered deck lives,
+unchanged, under **`/deck`**, and its REE demo at `/deck/demo/ree-bioseparation`; both stay behind
+the same gate and are reached by URL (nothing on the home page links to them). The deck is nine
+layers of story
 (Welcome → Who We Are → Our Operational Advantage → What We Believe → Critical Sectors →
-The Roadmap → Services → Products → Foundational Background), navigated like a layered node
-graph: a left index, a centre stage with focusable nodes, and a right "Supporting Context" tray. Every visit is tracked per invitation link and
-reviewed in a built-in admin.
+The Roadmap → Our Holdings → Foundational Background), navigated like a layered node
+graph: a left index, a centre stage with focusable nodes, and a right "Supporting Context" tray. Every visit
+to either surface is tracked per invitation link and reviewed in a built-in admin.
 
 Stack: Vite + React + TypeScript · `motion` (layout transitions) · Zustand (UI state) ·
 React Router (URLs) · plain CSS with tokens · Three.js (the attractor backdrop) ·
@@ -24,7 +28,8 @@ content handoff live in `build-plans/` (`03-progress.md`, `04-phase-3-handoff.md
 | Sign in to the admin locally | open `/admin`, password = `ADMIN_PASSWORD` from `.dev.vars` (`dev-admin` in the example) |
 | Create an investor link in production | `/admin` → **New link** → copy the URL, or `npm run seed -- --remote --label "…"` |
 | Turn a link off / on / extend it | `/admin/links/<id>` → Revoke · Reactivate · Set/Extend expiry |
-| Change copy, images, videos, sources | edit `content/*.json` (see §6 and `content/SCHEMA.md`), commit, push |
+| Change the home page's copy | edit the TSX under `src/vision/` (never its CSS, which is served publicly), commit, push |
+| Change the deck's copy, images, videos, sources | edit `content/*.json` (see §6 and `content/SCHEMA.md`), commit, push |
 | Ship | push to `main`; Cloudflare Pages builds and deploys (§3) |
 | Check everything before/after a deploy | `npm run typecheck && npm run lint && npm run test && npm run build`, then §4 |
 
@@ -165,26 +170,34 @@ The gate and D1 paths were verified locally on the real Workers runtime
 1. `https://context.stablechaos.com/` → redirects to `/gate?r=none` ("Invitation required").
 2. `/admin` → sign in → **New link** → copy the URL. `GET /api/admin/login` should answer
    `{"ok":true}` while signed in.
-3. Open the URL in a private window → lands on the welcome state with "Prepared for <label>".
-   Walk the down arrows through all nine layers; focus a node in each; open the tray; press `/`
-   and search.
+3. Open the URL in a private window → lands on the Vision & Strategy page at `/`. Scroll through
+   every section and use the section nav; the active item should follow the scroll. Then open
+   `/deck` in the same window → lands on the deck's welcome state with "Prepared for <label>".
+   Walk the down arrows through every layer in the nav; focus a node in each; press `/` and search.
+   `/deck/demo/ree-bioseparation` opens the REE demo, and its back button returns to the deck.
+   (The right-hand context tray and its `]` shortcut are behind `RIGHT_TRAY_ENABLED` in
+   `src/lib/flags.ts`, currently off, so there is no tray to open until that flag flips.)
 4. Back in `/admin/links/<id>`: the session row shows device, viewport and **a real city/country**
    (`request.cf` geo from a real edge location). The timeline
    shows `Session started`, `layer_view` / `node_focus` lines with `via`, and heartbeats every 30s.
-5. **Revoke** the link. In the investor window, click any layer or reload → `/gate?r=revoked`.
+   The home page reads as `Viewed Vision & Strategy`, then `Focused 03 · What We Believe · via scroll`
+   / `Left … · after 42s` per section, and its sections appear under "Most viewed nodes".
+5. **Revoke** the link. In the investor window, reload (or click any layer in the deck) → `/gate?r=revoked`.
    Reactivate → open the `/i/<token>` URL again → back in. Set an expiry in the past →
    `/gate?r=expired`.
 6. Private chunks: while signed out of everything, open
    `view-source:https://context.stablechaos.com/` and request one of the
    `/assets/private/*.js` URLs — it must redirect to `/gate`; the top-level `/assets/index-*.js`
    must load. (`curl -I https://context.stablechaos.com/assets/private/<name>.js` → 302.)
-7. A phone (or a window narrower than 1024px) shows "Please view on a laptop or desktop", and the
-   open is still counted.
-8. Once a Stream video is wired (§7): play it inside a focus view — the player must **not** show
-   the "Signing unavailable — playing unsigned" pill; `GET /api/video/token?uid=<uid>` returns
-   `{"token":"…"}`.
-9. Preview deployments (pull requests) use the same D1 unless you gave them their own id; links
-   created there are real links.
+7. On a phone (or a window narrower than 1024px) the home page reads normally, while `/deck`
+   shows "Please view on a laptop or desktop"; the open is counted either way.
+8. With every `video_link` still empty: no play button beside any stage title, no video row in any
+   focus view, no ring on the welcome hero, and nowhere the word "placeholder" beside a play glyph.
+9. Once a Stream video is wired (§7): the affordance appears for that node alone, and playing it
+   inside a focus view must **not** show the "Signing unavailable — playing unsigned" pill;
+   `GET /api/video/token?uid=<uid>` returns `{"token":"…"}`.
+10. Preview deployments (pull requests) use the same D1 unless you gave them their own id; links
+    created there are real links.
 
 ---
 
@@ -198,8 +211,8 @@ The gate and D1 paths were verified locally on the real Workers runtime
   most once per 60s for assets and API calls). No cookie → `/gate?r=none`; bad cookie → `?r=invalid`;
   revoked / expired → `?r=revoked` / `?r=expired`.
 - The public bundle (`/assets/<name>-<hash>.js|css`) contains only the router, the gate page and
-  the admin login form. Everything with content — the investor shell, the layers, the content
-  JSON, three.js and the signed-in admin pages — is emitted under `/assets/private/` and is
+  the admin login form. Everything with content — the Vision & Strategy page, the deck (shell,
+  layers, content JSON, three.js), the demos and the signed-in admin pages — is emitted under `/assets/private/` and is
   served only with an investor session or an admin cookie. Headshots and icons under
   `/assets/headshots|icons` are gated too; fonts and logos are public.
 - `/admin` is protected by `ADMIN_PASSWORD` (`sc_admin` cookie, 12h). Sign out clears it.
@@ -228,7 +241,14 @@ on tab hide. Types: `session_start` (device, viewport, fingerprint, tz, lang, re
 `external_link`, `video_play` / `video_pause` / `video_progress` (25/50/75) / `video_complete`,
 `presentation_toggle`. Nothing is tracked on `/gate` or `/admin`.
 
-### Keyboard map (presenting)
+The Vision & Strategy page uses the same vocabulary: the page is one layer (`vision`) and each
+section a node (`vision-home`, `vision-s01` … `vision-s09`, listed in `src/vision/sections.ts`).
+It sends `layer_view` once per load, then `node_focus` (`via` = `scroll` · `nav`) and `node_blur`
+(dwell ms) as the reader moves between sections. A section counts once it has stayed active for
+about 0.8 s, so sections scrolled past on the way elsewhere record nothing. Dwell counts only while
+the tab is visible: hiding the tab closes the open section, and returning opens it again.
+
+### Keyboard map (presenting, deck only)
 
 | Key | Action |
 |---|---|
@@ -293,8 +313,19 @@ when empty); `quote` uses `title` for the quote and `source` for the attribution
 
 - a **Stream UID** (32 hex chars) — the intended path, signed playback;
 - a Stream URL (`https://customer-<code>.cloudflarestream.com/<uid>/…`);
+- a YouTube URL (`watch?v=`, `youtu.be/`, `/shorts/`, `/embed/`, `/live/`);
 - a plain `https://…/file.mp4` or `.webm` URL (native `<video>`, no signing);
-- `""` — the poster placeholder ("no source yet").
+- `""` — no video UI at all (see below).
+
+**Empty means invisible.** Nothing about video renders until the field holds something playable:
+no poster, no play button beside a stage title, no pulsing ring on the welcome hero, no play ring
+on a context card, and no "placeholder" note anywhere. Each affordance keeps its slot in the
+layout and reappears the moment a link lands in the JSON, so the site can ship with every
+`video_link` empty and videos can be added one at a time, content-only, with no code change. The
+single gate is `hasVideo()` in `src/lib/video.ts`; `r2:<key>` parses but has no player behind it
+yet, so it counts as empty.
+
+The welcome intro film is the `videoLink` on the `welcome` entry in `content/layers.json`.
 
 Set up Stream once:
 
@@ -333,6 +364,8 @@ src/lib/         track (event batching + heartbeats), video (source resolution, 
 src/shell/       AppShell, TopBar, LeftNav, RightTray, Stage, Attractor, SearchOverlay, MobileBlocker
 src/components/  NodeCard, FocusFrame, ContextCard, ConnectorLayer, VideoPlayer, Placeholder, Icon, tags
 src/layers/      registry.ts (layerId → { Layer, Node, Focus }) + one folder per layer
+src/vision/      the Vision & Strategy page at `/` (private chunk): VisionPage, sections.ts (section
+                 catalogue), useActiveSection + sectionTracker (nav highlight and section events)
 src/admin/       the /admin app (login form ships in the public entry; the pages are a private chunk)
 src/pages/       the /gate page
 functions/       Cloudflare Pages Functions: gate middleware, /i/:token, /api/track, /api/session,
@@ -345,10 +378,16 @@ wrangler.toml    Pages project config: output dir, D1 binding, secret names
 
 ### Conventions (for code changes)
 
-- The URL owns `layerId` and the focused node; Zustand owns everything else.
+- `src/App.tsx` picks one of two routers by path: `/deck` and below gets the deck under a
+  `/deck` basename (so deck code and `content/layers.json` paths stay root-relative); everything
+  else gets the root routes (`/`, `/gate`, `/admin`). `src/routes.tsx` is in the public entry, so
+  it may only lazy-import content-bearing modules.
+- In the deck, the URL owns `layerId` and the focused node; Zustand owns everything else.
 - Components import data only from `src/data` and fire events only through `track()`.
 - Colors, spacing, radii and motion come from `src/styles/tokens.css`; no hardcoded hex elsewhere.
-- Compressed density collapses secondary nodes on Sectors and Services.
-- Desktop only: below 1024px the site shows the full-screen "please view on a laptop or desktop".
+- The Overview / Details toggle appears only on Our Holdings; Critical Sectors always renders compressed.
+- The deck is desktop only: below 1024px it shows the full-screen "please view on a laptop or
+  desktop". The Vision & Strategy page is responsive.
 - `vite.config.ts` decides which chunks are private (content, `src/data`, `src/layers`,
-  `src/shell`, `src/admin` pages, three.js). Keep new content-bearing modules under those paths.
+  `src/shell`, `src/demos`, `src/vision`, `src/admin` pages, three.js). Keep new content-bearing
+  modules under those paths, and keep copy out of CSS (stylesheets are emitted publicly).

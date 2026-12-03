@@ -6,8 +6,11 @@ import { Icon } from '../components/Icon';
 import { NodeCard } from '../components/NodeCard';
 import { getNextLayer, getNodes, getPrevLayer } from '../data';
 import type { BackgroundNode, Layer as LayerData, Node } from '../data/types';
+import { HOLDINGS_CLICKABLE_EXAMPLE_IDS, HOLDINGS_EXAMPLES_CLICKABLE } from '../lib/flags';
+import { layerDensity } from '../layers/helpers';
 import { getLayerComponents } from '../layers/registry';
 import { track } from '../lib/track';
+import { hasVideo } from '../lib/video';
 import { navVia, useUi } from '../store/ui';
 import { LayerArrow } from './LayerArrows';
 import { useRoute } from './useRoute';
@@ -23,6 +26,7 @@ export function Stage() {
   const navigate = useNavigate();
   const setVideoExpanded = useUi((s) => s.setVideoExpanded);
   const setNavIntent = useUi((s) => s.setNavIntent);
+  const density = useUi((s) => s.density);
 
   // One `layer_view` per layer change; `via` comes from whichever control
   // navigated (nav, arrow, keyboard, search, related …) and is `url` otherwise.
@@ -48,6 +52,18 @@ export function Stage() {
 
   const { Layer, Focus } = getLayerComponents(layer.id);
   const nodes = getNodes(layer.id);
+  // The rail offers what the layer view shows: Compressed folds the secondaries
+  // away there, so they stay out of the rail too. Our Holdings folds them the
+  // same way while its Examples cards are unclickable, so the rail does not
+  // reopen the door the cards just closed. A secondary reached by link or
+  // search keeps its own card so the rail still marks where you are.
+  const compressed = layerDensity(layer, density) === 'compressed';
+  const lockedHoldings = layer.id === 'holdings' && !HOLDINGS_EXAMPLES_CLICKABLE;
+  // Examples that open despite the lock stay in the rail under Details.
+  const keepSecondary = (id: string) =>
+    id === node?.id || (lockedHoldings && !compressed && HOLDINGS_CLICKABLE_EXAMPLE_IDS.includes(id));
+  const railNodes =
+    compressed || lockedHoldings ? nodes.filter((n) => n.tier !== 'secondary' || keepSecondary(n.id)) : nodes;
   const prev = getPrevLayer(layer.id);
   const next = getNextLayer(layer.id);
 
@@ -71,7 +87,7 @@ export function Stage() {
           <div className="stage-head">
             <div className="stage-title-row">
               <h1 className="stage-title">{layer.title}</h1>
-              {layer.videoLink ? <LayerVideoButton key={layer.id} layer={layer} /> : null}
+              {hasVideo(layer.videoLink) ? <LayerVideoButton key={layer.id} layer={layer} /> : null}
             </div>
             {layer.subtitle ? <p className="stage-subtitle">{layer.subtitle}</p> : null}
           </div>
@@ -91,7 +107,7 @@ export function Stage() {
                 <div className="stage-focus">
                   <Focus node={node} onClose={close} />
                 </div>
-                <FocusRail nodes={nodes} focusedId={node.id} onSelect={select} />
+                <FocusRail nodes={railNodes} focusedId={node.id} onSelect={select} />
               </motion.div>
             ) : (
               <motion.div
@@ -118,7 +134,8 @@ export function Stage() {
 /**
  * The layer-wide video: a play button beside the stage title that opens the
  * shared player expanded over the viewport. The synthetic node carries the
- * link and the tracking id (`layer-<id>`).
+ * link and the tracking id (`layer-<id>`). Only mounted once the layer has a
+ * playable `videoLink` in `content/layers.json`.
  */
 function LayerVideoButton({ layer }: { layer: LayerData }) {
   const [playing, setPlaying] = useState(false);

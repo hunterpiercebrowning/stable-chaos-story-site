@@ -6,12 +6,12 @@ import './controls.css';
 
 const OPTIONS: { value: Density; label: string; icon: 'compress' | 'expand' }[] = [
   { value: 'compressed', label: 'Overview', icon: 'compress' },
-  { value: 'expanded', label: 'Examples', icon: 'expand' },
+  { value: 'expanded', label: 'Details', icon: 'expand' },
 ];
 
 /**
  * Global density control. The values stay `compressed` / `expanded` (state,
- * events and CSS hooks); only the labels read Overview / Examples.
+ * events and CSS hooks); only the labels read Overview / Details.
  */
 export function DensityToggle() {
   const density = useUi((s) => s.density);

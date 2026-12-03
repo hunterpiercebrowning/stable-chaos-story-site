@@ -120,9 +120,9 @@
 
 .focus-bullets {
   display: grid;
-  gap: 6px;
+  gap: var(--s-3);
   font-size: clamp(0.98rem, 1.1vw, 1.12rem);
-  margin-top: var(--s-3);
+  margin-top: var(--s-4);
 }
 
 /* Each bullet is a row with an accent edge and a tint that fades out to the right. */
@@ -130,7 +130,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--s-3);
-  padding: 6px var(--s-4);
+  padding: var(--s-2) var(--s-4);
   border-left: 2px solid var(--accent, var(--green-2));
   border-radius: 0 var(--r-sm) var(--r-sm) 0;
   background: linear-gradient(
@@ -158,6 +158,12 @@
   flex-direction: column;
   gap: var(--s-3);
   margin: var(--s-2) 0 var(--s-1);
+}
+
+/* Every extra can withhold itself (a video row with no video_link, a website
+   button with no site). When they all do, the wrapper must not keep its margin. */
+.focus-extras:empty {
+  display: none;
 }
 
 /* The inline video affordance inside a focus view is a compact row — a
