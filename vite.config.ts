@@ -4,12 +4,14 @@ import { defineConfig } from 'vite'
 /**
  * Chunks that must never be served to an unauthenticated visitor: anything
  * that bundles the content JSON, the data layer that imports it, the layer /
- * shell / admin UI built on it, the interactive demos, or three.js. Vite emits them under
+ * shell / admin UI built on it, the interactive demos, the Vision & Strategy page
+ * (`src/vision`, whose copy lives in its TSX), or three.js. Vite emits them under
  * `assets/private/`, and `functions/_middleware.ts` gates that directory behind
  * an investor session or an admin cookie. Everything else (`assets/*`) is the
- * public entry: router, gate page, admin login form.
+ * public entry: router, gate page, admin login form. CSS is always emitted publicly, so
+ * no copy may live in a stylesheet.
  */
-const PRIVATE_MODULE = /[\\/](content[\\/][^\\/]+\.json|src[\\/](data|layers|shell|admin|demos)[\\/]|node_modules[\\/]three[\\/])/
+const PRIVATE_MODULE = /[\\/](content[\\/][^\\/]+\.json|src[\\/](data|layers|shell|admin|demos|vision)[\\/]|node_modules[\\/]three[\\/])/
 const isPrivateChunk = (moduleIds: readonly string[]) =>
   moduleIds.some((id) => PRIVATE_MODULE.test(id) && !/[\\/]src[\\/]admin[\\/](api|AdminGuard|LoginPage|admin\.css)/.test(id))
 
