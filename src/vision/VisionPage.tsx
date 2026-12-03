@@ -554,8 +554,8 @@ export function VisionPage() {
           <h2>Our strategic interests</h2>
           <figure className="native">
             <div className="vgrid n3">
-              <Cell title="Domestic Manufacturing">
-                Production of physical goods, products, and materials.
+              <Cell title="Advanced Materials">
+                Production of physical products, components, and supply chains.
               </Cell>
               <Cell title="Manufacturing Infrastructure">
                 Systems, technologies, and services that enable production.
