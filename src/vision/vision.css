@@ -1,5 +1,5 @@
 /* Vision & Strategy page. Ported from the standalone source page as its computed
-   result (the source stacked three style blocks; only the winning values are here).
+   result (the source stacked several style blocks; only the winning values are here).
 
    The app's global CSS (styles/base.css) is dark, non-scrolling, and resets every
    margin and padding. Two layers undo that for this page only:
@@ -23,7 +23,7 @@ html[data-surface='vision'] body {
   height: auto;
   overflow: visible;
   background: #fff;
-  color: #171a18;
+  color: #202020;
   -webkit-font-smoothing: auto;
 }
 
@@ -35,7 +35,7 @@ html[data-surface='vision'] #root {
 
 .vision {
   background: #fff;
-  color: #171a18;
+  color: #202020;
   font: 16px/1.72 system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -48,7 +48,7 @@ html[data-surface='vision'] #root {
   padding: 25px 18px;
   overflow: auto;
   background: #fafafa;
-  border-right: 1px solid #e8ebe6;
+  border-right: 1px solid #eaeaea;
 }
 
 .vision aside img {
@@ -61,37 +61,39 @@ html[data-surface='vision'] #root {
   display: block;
   padding: 8px 10px;
   border-radius: 6px;
-  color: #46564b;
+  color: #505050;
   font-size: 13px;
   text-decoration: none;
 }
 
 .vision nav a:hover,
 .vision nav a.active {
-  background: #dff2e4;
-  color: #173c2b;
+  background: #eaeaea;
+  color: #222;
 }
 
 /* ── page column ── */
 
 .vision main {
   margin-left: 235px;
-  padding: 32px 5vw;
+  padding: 24px 5vw 32px;
 }
 
 .vision section,
 .vision header {
   max-width: 860px;
-  margin: 0 auto 20px;
-  padding: 28px 12px;
   scroll-margin-top: 35px;
 }
 
 .vision header {
+  margin: 0 auto 20px;
+  padding: 20px 12px 24px;
   background: #fff;
 }
 
 .vision section {
+  margin: 0 auto 12px;
+  padding: 22px 12px 25px;
   border-bottom: 1px solid #ddd;
 }
 
@@ -114,20 +116,24 @@ html[data-surface='vision'] #root {
 }
 
 .vision h2 {
-  margin: 35px 0 15px;
+  margin: 24px 0 10px;
   font-size: 26px;
   line-height: 1.25;
   letter-spacing: -0.025em;
 }
 
 .vision h3 {
-  margin: 32px 0 12px;
+  margin: 22px 0 8px;
   font-size: 19px;
   line-height: 1.35;
 }
 
+.vision h4 {
+  line-height: inherit;
+}
+
 .vision p {
-  margin: 0 0 19px;
+  margin: 0 0 13px;
   line-height: inherit;
 }
 
@@ -146,26 +152,18 @@ html[data-surface='vision'] #root {
   border-top: 1px solid #ccc;
 }
 
-.vision .eyebrow {
-  color: #47765c;
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
 .vision section > .eyebrow {
-  margin-bottom: 30px;
-  color: #202722;
+  margin-bottom: 18px;
+  color: #222;
   font-size: 34px;
+  font-weight: 750;
   line-height: 1.18;
   letter-spacing: -0.035em;
-  text-transform: none;
 }
 
 .vision section > .eyebrow + h2 {
   margin-top: 0;
-  color: #3b5144;
+  color: #222;
   font-size: 25px;
 }
 
@@ -176,20 +174,20 @@ html[data-surface='vision'] #root {
   width: 250px;
   max-width: 70%;
   height: auto;
-  margin-bottom: 40px;
+  margin-bottom: 24px;
 }
 
 .vision .contents {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px 24px;
-  margin-top: 28px;
+  gap: 3px 20px;
+  margin-top: 16px;
 }
 
 .vision .contents a {
   padding: 7px 0;
-  border-bottom: 1px solid #e0e8df;
-  color: #365e48;
+  border-bottom: 1px solid #e6e6e6;
+  color: #545454;
   font-size: 15px;
   text-decoration: none;
 }
@@ -201,57 +199,37 @@ html[data-surface='vision'] #root {
 /* ── figures ── */
 
 .vision figure {
-  margin: 32px 0 8px;
-  padding: 20px;
-  border: 1px solid #e4e9e3;
-  border-radius: 10px;
-  background: #fff;
+  margin: 14px 0 20px;
+  padding: 10px;
 }
 
-.vision figure img,
 .vision figure svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.vision .reference-graphic {
-  max-width: 760px;
-  margin: 24px auto;
-}
-
-.vision .native {
-  margin: 26px 0 22px;
-  padding: 20px;
-  border: 1px solid #e0e5df;
-  border-radius: 12px;
-  background: #fff;
-}
-
 .vision .native svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  fill: #202722;
+  fill: #252525;
   font-family: system-ui, sans-serif;
 }
 
-.vision .native svg.split {
-  height: 44px;
+/* The thin connector lines between rows of a diagram. */
+.vision .native svg.connector {
+  height: 20px;
 }
 
-.vision .native-note {
-  margin: 0 0 12px;
-  font-size: 14px;
-  text-align: center;
+.vision .engine svg {
+  max-width: 620px;
+  margin: auto;
 }
 
 /* ── cell grids ── */
 
 .vision .vgrid {
   display: grid;
-  gap: 10px;
-  margin: 10px 0;
+  gap: 6px;
+  margin: 5px 0;
 }
 
 .vision .native .vgrid:first-child {
@@ -266,68 +244,115 @@ html[data-surface='vision'] #root {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.vision .n4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .vision .vcell {
-  padding: 17px;
-  border: 1px solid #e1e5e0;
-  border-radius: 8px;
-  background: #f7f8f7;
-  line-height: 1.45;
+  padding: 9px 10px;
+  border: 1px solid #e6e6e6;
+  border-radius: 5px;
+  background: #f8f8f8;
+  color: #252525;
+  line-height: 1.35;
   text-align: center;
   overflow-wrap: anywhere;
 }
 
 .vision .vcell strong {
   display: block;
-  font-size: 16px;
-}
-
-.vision .vcell span {
-  display: block;
-  margin-top: 7px;
   font-size: 14px;
 }
 
-.vision .vcell.mint {
-  background: #a5e8c1;
+.vision .vcell > span {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
 }
 
-.vision .vcell.lime {
-  background: #d2e8b6;
-}
-
-.vision .vcell.peach {
-  background: #f7ddc5;
-}
-
+.vision .vcell.mint,
+.vision .vcell.lime,
+.vision .vcell.peach,
 .vision .vcell.pale {
-  background: #e5f5e9;
+  border-color: #dedede;
+  background: #f1f1f1;
 }
 
-.vision .vcell.gap-top,
-.vision .vgrid.gap-top {
+.vision .vcell.gap-top {
   margin-top: 12px;
 }
 
+.vision .vcell.gap-top-sm {
+  margin-top: 8px;
+}
+
 .vision .varrow {
-  color: #729983;
-  font-size: 24px;
-  line-height: 1.5;
+  color: #595959;
+  font-size: 18px;
+  line-height: 1.1;
   text-align: center;
+}
+
+.vision .foundation {
+  padding: 9px 12px;
+  border-radius: 5px;
+  background: #292929;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* A wrapping row of short labels inside a cell. */
+.vision .compact-inline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px 12px;
+  margin-top: 5px;
+}
+
+.vision .compact-inline.gap-top {
+  margin-top: 12px;
+}
+
+.vision .inline-item {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.vision .inline-item .sep {
+  color: #595959;
+}
+
+/* Left-ruled text columns: the changing-world and strategic-interest grids. */
+.vision .editorial-grid .vgrid {
+  gap: 12px;
+}
+
+.vision .editorial-grid .vcell {
+  padding: 4px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-image: linear-gradient(180deg, #8fdcb5 0%, #b7dca1 48%, #efbb9a 100%) 1;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
 }
 
 /* ── 2×2 matrix ── */
 
 .vision .matrix {
   display: grid;
-  grid-template-columns: 30px repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: 24px repeat(2, minmax(0, 1fr));
+  gap: 5px;
   align-items: stretch;
   text-align: center;
 }
 
 .vision .matrix > b {
   align-self: center;
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .vision .matrix .axis {
@@ -338,13 +363,27 @@ html[data-surface='vision'] #root {
 }
 
 .vision .matrix .vcell {
-  padding: 20px 10px;
+  padding: 10px 7px;
+}
+
+.vision .matrix .vcell.peach {
+  border-color: #e4d2bf;
+  background: #f6eee6;
 }
 
 .vision .matrix hr {
-  margin: 14px 0;
+  margin: 7px 0;
   border: 0;
-  border-top: 1px solid #9eac9e;
+  border-top: 1px solid #a8a8a8;
+}
+
+.vision .matrix .status {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
 }
 
 /* ── model diagrams ── */
@@ -354,147 +393,251 @@ html[data-surface='vision'] #root {
 }
 
 .vision .model h3 {
-  margin: 12px 0;
+  margin: 5px 0;
+  font-size: 16px;
 }
 
 .vision .model p {
-  margin: 8px 0;
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .vision .model small {
-  color: #666;
+  color: #505050;
+  font-size: 11px;
+}
+
+.vision .model hr {
+  margin: 6px 0;
 }
 
 .vision .modelpair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 10px 0;
+  gap: 6px;
+  margin: 5px 0;
+}
+
+.vision .portfolio-model .modelpair .modelpair {
+  margin: 4px 0;
 }
 
 .vision .modelpair > div,
 .vision .modelbase {
-  padding: 14px;
+  padding: 8px;
   border: 1px solid #ddd;
-  border-radius: 8px;
-  background: #fafafa;
+  border-radius: 5px;
+  color: #252525;
+  font-size: 14px;
+}
+
+.vision .modelbase {
+  background: #ededed;
 }
 
 .vision .modelpair > div {
   min-width: 0;
+  background: #fafafa;
   overflow-wrap: break-word;
 }
 
 .vision .down {
-  margin: 8px;
-  color: #777;
-  font-size: 22px;
+  margin: 4px 0;
+  color: #595959;
+  font-size: 16px;
+  line-height: 1;
 }
 
 /* ── biology map ── */
 
-.vision .bio-map {
-  margin: 18px 0 28px;
-  padding: 20px;
-  border: 1px solid #dce3dc;
-  border-radius: 16px;
-  background: #fafbf8;
-}
-
 .vision .bio-hub {
-  padding: 18px;
-  border-radius: 10px;
-  background: #24352d;
+  padding: 8px;
+  border-radius: 5px;
+  background: #292929;
   color: #fff;
-  font-size: 19px;
+  font-size: 15px;
   font-weight: 650;
   text-align: center;
 }
 
 .vision .bio-stem {
   width: 1px;
-  height: 18px;
+  height: 8px;
   margin: auto;
-  background: #a2b6a5;
+  background: #b1b1b1;
 }
 
 .vision .bio-branches {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 6px;
 }
 
 .vision .bio-group {
   overflow: hidden;
-  border: 1px solid #dce3dc;
-  border-radius: 10px;
+  border: 1px solid #e4e4e4;
+  border-radius: 5px;
   background: #fff;
+  color: #252525;
 }
 
 .vision .bio-group h4 {
   margin: 0;
-  padding: 11px 13px;
-  background: #dceee2;
-  color: #24352d;
-  font-size: 14px;
-  line-height: inherit;
-}
-
-.vision .bio-group:nth-child(2) h4 {
-  background: #e6edda;
-}
-
-.vision .bio-group:nth-child(3) h4 {
-  background: #f3e5d5;
-}
-
-.vision .bio-group:nth-child(4) h4 {
-  background: #e5eee8;
+  padding: 6px 8px;
+  background: #ededed;
+  color: #252525;
+  font-size: 13px;
 }
 
 .vision .bio-sector {
-  padding: 9px 13px;
-  border-top: 1px solid #edf0eb;
+  padding: 4px 8px;
+  border-top: 1px solid #e4e4e4;
 }
 
 .vision .bio-sector b {
   display: block;
-  color: #24352d;
+  color: #313131;
   font-size: 13px;
   line-height: 1.35;
 }
 
 .vision .bio-sector span {
   display: block;
-  margin-top: 3px;
-  color: #59645d;
+  margin-top: 1px;
+  color: #505050;
   font-size: 12px;
   line-height: 1.4;
 }
 
-/* ── milestone flow ── */
+/* ── industrial focus table ── */
 
-.vision .flow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin: 24px 0 32px;
+.vision .industrial-focus .foundation {
+  margin-bottom: 3px;
 }
 
-.vision .flow div {
-  flex: 1;
-  min-width: 110px;
-  padding: 20px 12px;
-  border-radius: 6px;
-  background: #e3f3e6;
-  font-size: 15px;
-  font-weight: 650;
+.vision .industrial-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid #e1e1e1;
+  color: #252525;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.vision .industrial-row:last-child {
+  border-bottom: 0;
+}
+
+.vision .industrial-row:nth-child(even) {
+  background: #f5f5f5;
+}
+
+.vision .industrial-row strong {
+  color: #363636;
+}
+
+/* ── capital flow ── */
+
+.vision .capital-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr);
+  gap: 5px;
+  align-items: stretch;
+  margin: 12px 0;
+  padding: 5px;
+}
+
+.vision .capital-compact > div:not(.capital-arrow) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 5px;
+  color: #333;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.vision .capital-compact strong {
+  margin-bottom: 2px;
+  font-size: 14px;
+}
+
+.vision .capital-source {
+  background: #f3f3f3;
+}
+
+.vision .capital-result {
+  background: #e8e8e8;
+}
+
+.vision .capital-compact > div.capital-engine {
+  background: #292929;
+  color: #fff;
+}
+
+.vision .capital-arrow {
+  align-self: center;
+  color: #595959;
+  font-size: 20px;
   text-align: center;
 }
 
-.vision .arrow {
-  color: #688a74;
+/* ── exploration paths ── */
+
+.vision .exploration {
+  text-align: center;
+}
+
+.vision .exploration h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.vision .exploration strong,
+.vision .exploration span {
+  display: block;
+}
+
+.vision .exploration span {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.vision .exp-dark,
+.vision .exp-paths > div {
+  padding: 7px;
+  border-radius: 5px;
+}
+
+.vision .exp-dark {
+  background: #292929;
+  color: #fff;
+}
+
+.vision .exp-paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.vision .exp-paths > div {
+  background: #eaeaea;
+  color: #252525;
+}
+
+.vision .exp-paths > div:nth-child(2) {
+  background: #e7e7e7;
+}
+
+.vision .exp-paths > div:nth-child(3) {
+  background: #e1eee4;
+  color: #25382e;
 }
 
 /* ── responsive ── */
@@ -535,12 +678,15 @@ html[data-surface='vision'] #root {
   }
 
   .vision main {
-    padding: 12px;
+    padding: 24px 12px 12px;
   }
 
-  .vision section,
   .vision header {
-    padding: 18px 4px;
+    padding: 20px 4px 24px;
+  }
+
+  .vision section {
+    padding: 22px 4px 25px;
   }
 }
 
@@ -548,37 +694,73 @@ html[data-surface='vision'] #root {
   .vision .bio-branches {
     grid-template-columns: 1fr;
   }
-
-  .vision .bio-map {
-    padding: 12px;
-  }
 }
 
 @media (max-width: 600px) {
+  .vision figure {
+    padding: 4px;
+  }
+
+  .vision .engine {
+    overflow-x: auto;
+  }
+
+  .vision .engine svg {
+    min-width: 460px;
+  }
+
   .vision .n3 {
     grid-template-columns: 1fr;
   }
 
-  .vision .native {
-    padding: 10px;
+  .vision .n4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .vision .matrix {
-    grid-template-columns: 20px repeat(2, minmax(0, 1fr));
-    gap: 5px;
+  .vision .vcell {
+    padding: 7px;
+  }
+
+  .vision .editorial-grid .vgrid {
+    gap: 8px;
+  }
+
+  .vision .editorial-grid .vcell {
+    padding: 4px 10px;
   }
 
   .vision .matrix .vcell {
-    padding: 10px 5px;
+    padding: 7px 4px;
   }
 
-  .vision .matrix .vcell span {
+  .vision .matrix .vcell > span {
     font-size: 12px;
   }
 
-  .vision .matrix .vcell strong,
-  .vision .matrix > b {
+  .vision .matrix .vcell strong {
     font-size: 13px;
+  }
+
+  .vision .modelpair > div,
+  .vision .modelbase {
+    padding: 6px;
+  }
+
+  .vision .industrial-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .vision .capital-compact {
+    padding: 5px;
+  }
+
+  .vision .exp-paths strong {
+    font-size: 12px;
+  }
+
+  .vision .exp-paths span {
+    font-size: 11px;
   }
 }
 
@@ -587,13 +769,19 @@ html[data-surface='vision'] #root {
     grid-template-columns: 1fr;
   }
 
-  /* Plain and reference figures only: .native and .bio-map out-rank this with their own padding. */
-  .vision figure {
-    padding: 6px;
-  }
-
   .vision .modelpair {
     font-size: 13px;
+  }
+}
+
+@media (max-width: 540px) {
+  .vision .capital-compact {
+    grid-template-columns: 1fr;
+  }
+
+  .vision .capital-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
   }
 }
 
@@ -610,5 +798,14 @@ html[data-surface='vision'] #root {
   .vision figure,
   .vision .bio-group {
     break-inside: avoid;
+  }
+
+  .vision .foundation,
+  .vision .bio-hub,
+  .vision .exp-dark,
+  .vision .capital-engine,
+  .vision svg {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

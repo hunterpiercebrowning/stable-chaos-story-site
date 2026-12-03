@@ -8,6 +8,7 @@ const LOGO = '/assets/logos/sc-logo-color.png';
 /** The numbered sections, i.e. everything but the overview. */
 const NUMBERED = VISION_SECTIONS.filter((s) => s.number);
 
+/** Tiles with a tone get the filled background; only the matrix tells the tones apart. */
 type Tone = 'mint' | 'lime' | 'peach' | 'pale';
 
 /** One diagram tile: a bold title and, optionally, a smaller line or lines under it. */
@@ -34,91 +35,94 @@ function Eyebrow({ id }: { id: string }) {
   return <div className="eyebrow">{s ? `${s.number} / ${s.title}` : null}</div>;
 }
 
-/* ── "What we compound" chart: four stacked columns growing over time ── */
-
-const COMPOUND_LAYERS = [
-  { label: 'People & Knowledge', fill: '#a5e8c1' },
-  { label: 'Operating Capabilities', fill: '#c5dda0' },
-  { label: 'Intellectual Property', fill: '#e5d8ac' },
-  { label: 'Relationships', fill: '#f2c49d' },
-  { label: 'Capital', fill: '#91bda3' },
-];
-const COMPOUND_COLUMNS = [
-  { x: 24, h: 13 },
-  { x: 143, h: 21 },
-  { x: 262, h: 30 },
-  { x: 381, h: 40 },
-];
-const COMPOUND_BASELINE = 242;
-const COMPOUND_GAP = 3;
-
-function CompoundChart() {
+/** A wrapping, centred row of short labels with a middle dot between neighbours. */
+function InlineItems({ items, className }: { items: string[]; className?: string }) {
   return (
-    <svg role="img" aria-label="An expanding collective capability base over time" viewBox="0 0 720 310">
-      {COMPOUND_COLUMNS.map(({ x, h }) =>
-        COMPOUND_LAYERS.map(({ fill }, i) => (
-          <rect
-            key={`${x}-${fill}`}
-            x={x}
-            y={COMPOUND_BASELINE - (i + 1) * h - i * COMPOUND_GAP}
-            width={96}
-            height={h}
-            rx={4}
-            fill={fill}
-          />
-        )),
-      )}
-      <path d="M25 248 H475" stroke="#91bda3" />
-      <text x={250} y={278} fontSize={17} fontWeight={650} textAnchor="middle">
-        Increasingly Capable Collective
-      </text>
-      <text x={250} y={300} fontSize={14} textAnchor="middle">
-        Over time →
-      </text>
-      {COMPOUND_LAYERS.map(({ label, fill }, i) => (
-        <g key={label}>
-          <rect x={495} y={64 + i * 34} width={15} height={15} rx={3} fill={fill} />
-          <text x={520} y={77 + i * 34} fontSize={15}>
-            {label}
-          </text>
-        </g>
+    <div className={className ? `compact-inline ${className}` : 'compact-inline'}>
+      {items.map((item, i) => (
+        <div className="inline-item" key={item}>
+          {item}
+          {i < items.length - 1 ? (
+            <span className="sep" aria-hidden="true">
+              {' ·'}
+            </span>
+          ) : null}
+        </div>
       ))}
-    </svg>
+    </div>
   );
 }
 
-function ConvergenceDiagram() {
+/** The small uppercase line above a business name in the 2×2 matrix. */
+function Status({ children }: { children: ReactNode }) {
+  return <small className="status">{children}</small>;
+}
+
+/* ── "The compounding engine": four steps cycling around what compounds ── */
+
+const ENGINE_COMPOUNDS = [
+  'People and knowledge',
+  'Capabilities and frontier insights',
+  'Technology and intellectual property',
+  'Relationships',
+  'Capital',
+];
+const ENGINE_ARCS = [
+  'M465 27 Q620 27 620 91',
+  'M620 159 Q620 223 465 223',
+  'M255 223 Q100 223 100 159',
+  'M100 91 Q100 27 255 27',
+];
+const ENGINE_STEPS: { x: number; y: number; w: number; h: number; lines: string[] }[] = [
+  { x: 255, y: 5, w: 210, h: 44, lines: ['Build & Operate'] },
+  { x: 530, y: 91, w: 180, h: 68, lines: ['Develop &', 'Connect'] },
+  { x: 255, y: 201, w: 210, h: 44, lines: ['Create Value'] },
+  { x: 10, y: 91, w: 180, h: 68, lines: ['Reinvest &', 'Strengthen'] },
+];
+const ENGINE_LINE = 19;
+
+function EngineDiagram() {
   return (
-    <svg role="img" aria-label="Science, engineering, hardware, and software converge" viewBox="0 0 640 280">
-      <g fillOpacity={0.55} stroke="#94b39b">
-        <circle cx={245} cy={100} r={92} fill="#a5e8c1" />
-        <circle cx={395} cy={100} r={92} fill="#c5dda0" />
-        <circle cx={245} cy={180} r={92} fill="#e5d8ac" />
-        <circle cx={395} cy={180} r={92} fill="#f2c49d" />
-      </g>
-      <g fill="#263c30" fontFamily="system-ui" fontSize={18} fontWeight={600} textAnchor="middle">
-        <text x={224} y={76}>
-          Science
+    <svg
+      role="img"
+      aria-label="Build and operate, develop and connect, create value, reinvest and strengthen; compounding shared resources"
+      viewBox="0 0 720 250"
+    >
+      <defs>
+        <marker id="compact-sc-arrow" markerWidth={7} markerHeight={7} refX={6} refY={3} orient="auto">
+          <path d="M0 0 L6 3 L0 6Z" fill="#8f8f8f" />
+        </marker>
+      </defs>
+      {ENGINE_ARCS.map((d) => (
+        <path key={d} d={d} fill="none" stroke="#729983" strokeWidth={2.5} markerEnd="url(#compact-sc-arrow)" />
+      ))}
+      <rect x={210} y={54} width={300} height={142} rx={12} fill="#25382e" />
+      <text x={360} y={77} fill="white" fontSize={17} fontWeight={650} textAnchor="middle">
+        What We Compound
+      </text>
+      {ENGINE_COMPOUNDS.map((label, i) => (
+        <text key={label} x={360} y={99} dy={i * ENGINE_LINE} fill="#eaeaea" fontSize={14} textAnchor="middle">
+          {label}
         </text>
-        <text x={416} y={76}>
-          Engineering
-        </text>
-        <text x={224} y={217}>
-          Hardware
-        </text>
-        <text x={416} y={217}>
-          Software
-        </text>
-      </g>
-      <circle cx={320} cy={140} r={49} fill="#263c30" />
-      <g fill="white" fontFamily="system-ui" fontSize={14} textAnchor="middle">
-        <text x={320} y={136}>
-          Unique
-        </text>
-        <text x={320} y={154}>
-          opportunities
-        </text>
-      </g>
+      ))}
+      {ENGINE_STEPS.map(({ x, y, w, h, lines }) => (
+        <g key={lines[0]}>
+          <rect x={x} y={y} width={w} height={h} rx={8} fill="#25382e" />
+          {lines.map((line, i) => (
+            <text
+              key={line}
+              x={x + w / 2}
+              y={y + h / 2 + 5 - ((lines.length - 1) * ENGINE_LINE) / 2 + i * ENGINE_LINE}
+              fill="#ffffff"
+              fontSize={16}
+              fontWeight={650}
+              textAnchor="middle"
+            >
+              {line}
+            </text>
+          ))}
+        </g>
+      ))}
     </svg>
   );
 }
@@ -187,7 +191,19 @@ function BioMap() {
   );
 }
 
-const FLOW_STEPS = ['Identify', 'Evaluate', 'Prototype and test', 'Validate', 'Accelerate'];
+const INDUSTRIAL_FOCUS: [area: string, scope: string][] = [
+  [
+    'Advanced Materials',
+    'Functional biomaterials, fibers, polymers, composites, and alternative material production.',
+  ],
+  ['Marine & Industrial Coatings', 'Protective coatings, surface treatments, and material performance.'],
+  ['Construction & Infrastructure', 'Building materials, binders, additives, and infrastructure solutions.'],
+  ['Defense & National Security', 'Specialized materials, protective solutions, and critical supply chains.'],
+  [
+    'Critical Minerals & Resource Recovery',
+    'Biomining, bioseparation, selective metal recovery, rare earth elements, and mineral processing.',
+  ],
+];
 
 /**
  * The gated home page: the single-scroll Vision & Strategy document. Light
@@ -226,7 +242,6 @@ export function VisionPage() {
       <main>
         <header id="home">
           <img className="hero-logo" src={LOGO} alt="Stable Chaos" />
-          <div className="eyebrow">Vision &amp; Strategy</div>
           <h1>
             A collection
             <br />
@@ -255,7 +270,7 @@ export function VisionPage() {
             economy warrant a fundamental review of what businesses we build and how we build, operate,
             and own them. Stable Chaos is our approach.
           </p>
-          <figure className="native">
+          <figure className="native editorial-grid">
             <div className="vgrid n2">
               <Cell title="Artificial Intelligence & Automation">
                 Changing the economics of work, business operations, and physical production.
@@ -277,12 +292,12 @@ export function VisionPage() {
           <Eyebrow id="s02" />
           <h2>A long-term owner-operator</h2>
           <p>
-            Stable Chaos is a long-term owner-operator of independently valuable, complementary
-            businesses.
+            Stable Chaos is a long-term owner-operator of independently valuable businesses that
+            strengthen each other.
           </p>
           <p>
             Our existing businesses establish the foundation for an engine that develops, consolidates,
-            and unifies complementary capabilities.
+            and unifies capabilities across the collective.
           </p>
           <h3>The business-building model</h3>
           <figure className="reference-graphic">
@@ -327,14 +342,14 @@ export function VisionPage() {
           <h3>Solve problems and create value</h3>
           <p>
             We believe the purpose of business is to solve problems and create meaningful value in the
-            world. We seek to understand the needs of people, businesses, and industries and use our
-            collective knowledge, capabilities, and technologies to develop better solutions.
+            world. We pursue important problems where our collective knowledge, capabilities, and
+            technologies can lead to materially better solutions.
           </p>
           <h3>People in their zone of genius</h3>
           <p>
             There is enormous potential when talented people do what they are uniquely good at and love
-            doing. We seek exceptional, values-aligned people and work to put them in positions where
-            they can make their highest contribution.
+            doing. We like to work with people who are exceptional in their respective fields, share
+            our values, and love what they do.
           </p>
           <h3>Our values</h3>
           <p>
@@ -351,10 +366,8 @@ export function VisionPage() {
             <strong>Outwork everybody.</strong> Talent and strategy matter; effort is what we control.
           </p>
           <p>
-            <strong>Alignment.</strong> We want every stakeholder to understand what we are building,
-            what we are not, why we are building it, how we operate, and what they can expect from us.
-            We believe lasting relationships are built on transparency, mutual understanding, and
-            alignment around a shared direction.
+            <strong>Alignment.</strong> We want every stakeholder to have a clear and accurate
+            understanding of where we are, where we&apos;re going, how we operate, and what to expect.
           </p>
         </section>
 
@@ -364,42 +377,44 @@ export function VisionPage() {
           <p>
             Each individual, team, and business should continually grow in capability and value. Each
             business retains standalone accountability while contributing to and drawing on the
-            resources of the collective.
+            resources of the collective. We reinvest the value we create into strengthening our
+            existing businesses, expanding our capabilities, and pursuing new opportunities.
           </p>
-          <h3>What we compound</h3>
-          <figure className="native">
-            <CompoundChart />
+          <h3>The compounding engine</h3>
+          <figure className="native engine" aria-label="The compounding engine">
+            <EngineDiagram />
           </figure>
           <h3>Products built on services</h3>
           <p>
             We believe exceptional services businesses are independently valuable and provide a strong
-            foundation for building complementary product businesses.
+            foundation for building product businesses.
           </p>
           <p>
-            The capabilities we develop strengthen our ability to serve customers and independently
-            pursue new products, technologies, and manufacturing opportunities. We are committed to
-            protecting the intellectual property, confidential information, and interests of our
-            customers and partners.
+            The capabilities we develop strengthen our services and provide a foundation for
+            independent product development, new technologies, and commercial manufacturing.
           </p>
           <figure className="native">
             <Cell title="Exceptional Services Businesses" tone="mint" />
             <DownArrow />
             <div className="vcell pale">
               <strong>An Expanding Capability Base</strong>
-              <div className="vgrid n3 gap-top">
-                <div className="vcell">People &amp; Expertise</div>
-                <div className="vcell">Infrastructure &amp; Equipment</div>
-                <div className="vcell">Technical Capabilities</div>
-                <div className="vcell">Operational Capabilities</div>
-                <div className="vcell">Industry Knowledge</div>
-                <div className="vcell">Cash Generation</div>
-              </div>
+              <InlineItems
+                className="gap-top"
+                items={[
+                  'People & Expertise',
+                  'Infrastructure & Equipment',
+                  'Technical Capabilities',
+                  'Operational Capabilities',
+                  'Industry Knowledge',
+                  'Cash Generation',
+                ]}
+              />
             </div>
-            <svg className="split" aria-hidden="true" viewBox="0 0 720 44">
+            <svg className="connector" aria-hidden="true" viewBox="0 0 720 44">
               <path
                 d="M360 0 V15 H180 V40 M360 15 H540 V40 M174 33 L180 40 L186 33 M534 33 L540 40 L546 33"
                 fill="none"
-                stroke="#729983"
+                stroke="#8f8f8f"
                 strokeWidth={2}
               />
             </svg>
@@ -407,7 +422,7 @@ export function VisionPage() {
               <Cell title="Stronger Services Businesses" tone="mint">
                 Expanded capabilities
                 <br />
-                Better customer outcomes
+                Better client outcomes
                 <br />
                 Greater efficiency
                 <br />
@@ -424,40 +439,81 @@ export function VisionPage() {
               </Cell>
             </div>
           </figure>
-          <h2>Cross-cutting capabilities</h2>
+          <h2>Cross-cutting capabilities and frontier insights</h2>
           <p>
-            We seek to become expert in technologies that support many businesses and industries, rather
-            than capabilities limited to a single opportunity. One investment in expertise or
-            infrastructure can create value repeatedly when it is applicable across the collective.
+            We believe some of the most interesting and valuable opportunities emerge at the
+            intersection of science, engineering, hardware, and software, and across traditional
+            industry boundaries.
           </p>
           <p>
-            We believe many of the most interesting businesses of the future will combine science,
-            engineering, hardware, and software. We intentionally develop capabilities across these
-            disciplines and look for opportunities where their convergence creates meaningful technical,
-            economic, or commercial advantages.
+            By building and operating businesses across different sectors, we develop a broader
+            understanding of emerging technologies, evolving market needs, technical challenges, and
+            commercial opportunities.
           </p>
-          <figure>
-            <ConvergenceDiagram />
+          <p>
+            This perspective allows us to connect insights across industries, apply proven capabilities
+            in new ways, and identify opportunities that may be less apparent when operating within a
+            single industry. Over time, we intend to compound not only our capabilities, but our
+            understanding of where and how those capabilities can create value.
+          </p>
+          <figure className="native" aria-label="Cross-cutting capabilities and frontier insights">
+            <div className="vgrid n4">
+              <Cell title="Science" tone="mint" />
+              <Cell title="Engineering" tone="lime" />
+              <Cell title="Hardware" tone="pale" />
+              <Cell title="Software" tone="peach" />
+            </div>
+            <DownArrow />
+            <div className="foundation">Businesses Across Multiple Industries</div>
+            <DownArrow />
+            <div className="vgrid n2">
+              <Cell title="Capabilities" tone="pale">
+                Technical expertise
+                <br />
+                Methods and technologies
+                <br />
+                Infrastructure
+                <br />
+                Operating experience
+              </Cell>
+              <Cell title="Frontier Insights" tone="peach">
+                Emerging technologies
+                <br />
+                Evolving market needs
+                <br />
+                Technical challenges
+                <br />
+                Commercial opportunities
+              </Cell>
+            </div>
+            <DownArrow />
+            <div className="vcell mint">
+              <strong>Cross-Industry Innovation</strong>
+              <InlineItems items={['Better Solutions', 'New Applications', 'New Opportunities']} />
+            </div>
           </figure>
         </section>
 
         <section id="s05">
           <Eyebrow id="s05" />
-          <h2>One operating foundation</h2>
+          <h2>One operating system</h2>
           <p>
-            We believe every business should operate as a system. Starling Business Systems is our
-            common operating foundation: the philosophy, frameworks, methodologies, and technology
-            through which we intend to align, operate, and continually improve our businesses.
+            We believe the way we operate our businesses should itself become a competitive advantage.
+            The Starling Business System is our common operating system, through which we encode our
+            business philosophy, methodologies, frameworks, processes, and standards into a unified
+            technology platform.
           </p>
           <p>
-            Fountain City Partners implements and supports the common operating foundation, while
-            Starling develops the proprietary technology.
+            Every Stable Chaos business operates on this common foundation. Fountain City Partners runs
+            finance and accounting across our businesses and provides shared business operations
+            expertise to support implementation and execution of the Starling Business System.
           </p>
           <p>
-            We seek consistency in the underlying operating foundation, not uniformity in every business
-            decision. Each business must be able to respond to its own customers, industry, and
-            circumstances. Improvements that are broadly applicable should become available to the
-            collective.
+            As we refine our methodologies, develop capabilities, and learn from operating across
+            industries, we incorporate broadly applicable improvements into the Starling Business System
+            for the benefit of every business. Rather than independently developing the same operating
+            capabilities, we build, refine, and compound them collectively. Each business retains the
+            flexibility to respond to its own clients, industry, and circumstances.
           </p>
           <h3>Own what matters</h3>
           <p>
@@ -467,23 +523,40 @@ export function VisionPage() {
           </p>
           <h3>Relentlessly efficient</h3>
           <p>
-            We strive to minimize our cost to serve while meeting or exceeding customer expectations.
+            We strive to minimize our cost to serve while meeting or exceeding client expectations.
             Our objective is to be the best available option in the markets we choose to serve, through
             the optimal combination of quality, expertise, technology, cost, and execution.
           </p>
-          <h3>Common operating foundation</h3>
-          <figure className="native">
-            <p className="native-note">Implemented and supported by Fountain City Partners</p>
-            <Cell title="Starling Business Systems" tone="mint">
-              Common operating foundation
-            </Cell>
+          <h3>Our shared operating foundation</h3>
+          <figure
+            className="native"
+            aria-label="Shared operating system and services across all Stable Chaos businesses"
+          >
             <div className="vgrid n2">
-              <Cell title="Finance & Accounting" />
-              <Cell title="Organizational Alignment" />
-              <Cell title="Business Operations" />
-              <Cell title="Systems & Processes" />
-              <Cell title="Data & Information" />
-              <Cell title="Digital Infrastructure" />
+              <Cell title="Starling Business System" tone="mint">
+                Encoded philosophy, methodologies, frameworks, processes, and standards
+                <br />
+                Unified technology platform
+              </Cell>
+              <Cell title="Fountain City Partners" tone="lime">
+                Shared finance and accounting
+                <br />
+                Business operations expertise
+                <br />
+                Implementation and execution
+              </Cell>
+            </div>
+            <svg className="connector" aria-hidden="true" viewBox="0 0 720 30">
+              <path
+                d="M180 0 V12 H540 V0 M360 12 V27 M354 21 L360 27 L366 21"
+                fill="none"
+                stroke="#8f8f8f"
+                strokeWidth={2}
+              />
+            </svg>
+            <div className="foundation">Every Stable Chaos Business</div>
+            <div className="vcell pale gap-top-sm">
+              <strong>Continual improvement across the collective</strong>
             </div>
           </figure>
         </section>
@@ -502,6 +575,10 @@ export function VisionPage() {
             investment requirements, and time horizons based on each business’s economics and
             contribution to the collective.
           </p>
+          <p>
+            Our existing businesses represent the initial application of this model. Over time, we
+            intend to expand our collection of businesses across all four quadrants.
+          </p>
           <figure className="native">
             <div className="matrix">
               <div />
@@ -511,10 +588,11 @@ export function VisionPage() {
               <Cell title="Cash Generation" tone="mint">
                 Established demand
                 <br />
-                Customer relationships
+                Client relationships
                 <br />
                 Reinvestment capacity
                 <hr />
+                <Status>Current business</Status>
                 Fountain City Partners
               </Cell>
               <Cell title="Capability Creation" tone="lime">
@@ -524,26 +602,29 @@ export function VisionPage() {
                 <br />
                 Rapid experimentation
                 <hr />
+                <Status>Current business</Status>
                 Growth Curve
               </Cell>
               <b className="axis">Products</b>
-              <Cell title="Asymmetric Upside" tone="peach">
+              <Cell title="High Return Potential" tone="peach">
                 Proprietary products and technologies
                 <br />
                 Intellectual property
                 <br />
                 Long-term value creation
                 <hr />
+                <Status>Current business</Status>
                 Starling
               </Cell>
-              <Cell title="Asymmetric Upside" tone="peach">
+              <Cell title="High Return Potential" tone="peach">
                 Proprietary products and technologies
                 <br />
                 Intellectual property
                 <br />
                 Long-term value creation
                 <hr />
-                Marine Solutions in Coatings
+                <Status>In Development</Status>
+                Advancing internal and external product opportunities.
               </Cell>
             </div>
           </figure>
@@ -552,16 +633,18 @@ export function VisionPage() {
         <section id="s07">
           <Eyebrow id="s07" />
           <h2>Our strategic interests</h2>
-          <figure className="native">
+          <figure className="native editorial-grid">
             <div className="vgrid n3">
               <Cell title="Advanced Materials">
-                Production of physical products, components, and supply chains.
+                Materials that enable better products, improved performance, and new commercial
+                applications.
               </Cell>
-              <Cell title="Manufacturing Infrastructure">
-                Systems, technologies, and services that enable production.
+              <Cell title="Domestic Manufacturing">
+                Efficient, technologically advanced production and resilient supply chains.
               </Cell>
               <Cell title="Secure Digital Infrastructure">
-                Performant, private, and secure digital systems.
+                Performant, private, and secure digital systems that support business operations,
+                digital sovereignty, and automation.
               </Cell>
             </div>
           </figure>
@@ -570,7 +653,7 @@ export function VisionPage() {
             organization.
           </p>
           <h3 id="model">Our current areas of focus</h3>
-          <figure className="reference-graphic">
+          <figure className="reference-graphic portfolio-model">
             <div className="model">
               <h3>STABLE CHAOS</h3>
               <small>CURRENT AREAS OF FOCUS</small>
@@ -606,17 +689,23 @@ export function VisionPage() {
                   <div className="down">↕</div>
                   <small>PRODUCTS &amp; PRODUCTION</small>
                   <p>
-                    <b>Marine Solutions in Coatings</b>
+                    <b>Industrial Applications of Biology</b>
                     <br />
-                    Marine coating technology
+                    Products and technologies
+                    <br />
+                    Intellectual property
+                    <br />
+                    Commercial production and supply
                   </p>
                 </div>
               </div>
               <div className="down">↓</div>
               <div className="modelbase">
                 <small>COMMON OPERATING FOUNDATION</small>
-                <h3>Starling Business Systems</h3>
-                <p>Implemented and supported by Fountain City Partners</p>
+                <h3>Starling Business System</h3>
+                <p>
+                  Shared finance, accounting, and business operations provided by Fountain City Partners
+                </p>
                 <div className="modelpair">
                   <div>
                     Finance &amp; Accounting
@@ -636,7 +725,7 @@ export function VisionPage() {
               </div>
             </div>
           </figure>
-          <h2>Business Systems &amp; Services</h2>
+          <h2>The Increasing Importance of Business Systems</h2>
           <p>
             As businesses become increasingly dependent on digital systems, data, and information, the
             ability to securely organize, manage, and leverage those assets will become a fundamental
@@ -662,14 +751,33 @@ export function VisionPage() {
             than as standalone software. Our long-term ambition is increasingly intelligent and
             automated business systems.
           </p>
-          <h2>Bioproducts &amp; Biomanufacturing</h2>
+          <h2>The Commercial Potential of Biology</h2>
           <p>
-            Biology is an enabling technology with commercial applications across nearly every major
-            sector of the economy. We see opportunities to create new products, improve existing
-            production methods, and establish more efficient and resilient supply chains.
+            We believe biology will become an increasingly important technology for solving industrial
+            problems, producing commercially valuable materials, and improving existing manufacturing
+            processes.
           </p>
           <h3>Commercial applications of biology</h3>
           <BioMap />
+          <h3>Our industrial focus</h3>
+          <p>
+            While the commercial applications of biology span a broad range of industries, our primary
+            interests are in industrial products, technologies, and solutions across the following
+            areas.
+          </p>
+          <figure className="native industrial-focus" aria-label="Industrial applications of biology">
+            <div className="foundation">Industrial Applications of Biology</div>
+            {INDUSTRIAL_FOCUS.map(([area, scope]) => (
+              <div className="industrial-row" key={area}>
+                <strong>{area}</strong>
+                <span>{scope}</span>
+              </div>
+            ))}
+          </figure>
+          <p>
+            Our interests extend beyond what biology can produce to what biology can enable, including
+            new materials, improved production methods, and industrial solutions.
+          </p>
           <figure className="native">
             <div className="vgrid n3">
               <Cell title="Development Services" tone="mint">
@@ -705,7 +813,7 @@ export function VisionPage() {
             </div>
           </figure>
           <p>
-            Complementary to our services, we intend to independently develop products and technologies,
+            Alongside our services, we intend to independently develop products and technologies,
             expand our manufacturing capabilities, and become a reliable supplier of commercially
             valuable materials. These opportunities need not depend on proprietary product IP.
           </p>
@@ -713,80 +821,82 @@ export function VisionPage() {
 
         <section id="s08">
           <Eyebrow id="s08" />
-          <h2>Funding the engine</h2>
+          <h2>Funding the Engine</h2>
           <p>
-            We allocate capital to strengthen the collective and pursue opportunities as they emerge,
-            rather than committing to a predetermined set of products.
+            We combine operating cash flow and patient capital to strengthen existing businesses,
+            develop capabilities, and pursue new opportunities. Where appropriate, non-dilutive funding
+            supplements these efforts.
           </p>
-          <figure className="native">
-            <div className="vgrid n3">
-              <Cell title="Operating Cash Flow">Self-funding foundation</Cell>
-              <Cell title="Patient Capital">Accelerate opportunities</Cell>
-              <Cell title="Non-Dilutive Funding">Supplemental resources</Cell>
+          <figure className="native capital-compact" aria-label="Funding the engine">
+            <div className="capital-source">
+              <strong>Capital Sources</strong>
+              <span>Operating cash flow</span>
+              <span>Patient capital</span>
+              <span>Non-dilutive funding</span>
             </div>
-            <DownArrow />
-            <Cell title="Stable Chaos Engine" tone="mint">
-              Build · Partner · Acquire
-              <br />
-              Consolidate &amp; Unify
-              <br />
-              Operate, Improve &amp; Develop
-            </Cell>
-            <DownArrow />
-            <div className="vgrid n3">
-              <Cell title="Stronger Businesses" tone="mint" />
-              <Cell title="Expanded Capabilities" tone="lime" />
-              <Cell title="Proprietary Assets" tone="peach" />
+            <div className="capital-arrow" aria-hidden="true">
+              →
             </div>
-            <DownArrow />
-            <Cell title="↻ Reinvest & Compound" tone="pale" />
+            <div className="capital-engine">
+              <strong>Active Capital Allocation</strong>
+            </div>
+            <div className="capital-arrow" aria-hidden="true">
+              →
+            </div>
+            <div className="capital-result">
+              <strong>Value Creation</strong>
+              <span>Stronger businesses</span>
+              <span>Expanded capabilities</span>
+              <span>New opportunities</span>
+            </div>
           </figure>
+          <h2>Long-Term Ownership. Active Capital Allocation.</h2>
           <p>
-            Federal funding and grants may supplement commercially viable initiatives where they align
-            with broader national priorities; they are not a prerequisite for our model.
+            We build businesses with the intention of owning them indefinitely, allowing us to make
+            decisions based on long-term value rather than predetermined exit timelines.
           </p>
           <p>
-            We want to make decisions for the next decade, not the next quarter. We do not build or
-            acquire businesses around predetermined exit timelines.
+            We allocate capital and capabilities across the collective, directing resources wherever we
+            believe they can create the greatest value.
           </p>
-          <h2>Patient ownership, active allocation</h2>
+          <h3>Pursuing Opportunities with Speed and Discipline</h3>
           <p>
-            Long-term ownership does not mean capital is permanently committed to any individual
-            business. We continually evaluate strategic relevance, performance, potential, and resource
-            requirements. Where a business no longer fits our strategy or return expectations, we retain
-            the flexibility to divest and redeploy resources, with appropriate consideration for people
-            and customers.
-          </p>
-          <h3>Pursuing asymmetric opportunities</h3>
-          <p>
-            Risk and return are linked. We seek to improve the relationship between potential upside and
-            capital at risk through patient capital, existing capabilities, rapid experimentation, and
-            staged investment. Additional resources should be earned through measurable technical,
-            commercial, and operational progress.
+            When we identify promising opportunities to develop products, technologies, intellectual
+            property, or capabilities, we seek to advance them as quickly and efficiently as possible.
           </p>
           <p>
-            We seek underserved opportunities where our capabilities may provide an advantage, and we
-            are prepared to discontinue initiatives when evidence no longer supports further investment.
-            Acquisitions must fit our operating philosophy, strategic direction, and return
-            expectations. We use debt prudently so that it does not unnecessarily constrain long-term
-            decisions.
+            We expect some initiatives to fail, others to evolve, and some to become exceptionally
+            valuable. We invest progressively, learn quickly, and concentrate resources on opportunities
+            that demonstrate the greatest potential.
           </p>
-          <p>
-            These practices are intended to improve decision-making and manage risk, not eliminate it.
-            New products may fail, businesses may underperform, and integration may not produce the
-            intended benefits. The collective must continually earn its advantages through execution.
-          </p>
-          <h3>Milestone-based investment</h3>
-          <div className="flow">
-            {FLOW_STEPS.flatMap((step, i) => [
-              i > 0 ? (
-                <span className="arrow" key={`${step}-arrow`}>
-                  →
-                </span>
-              ) : null,
-              <div key={step}>{step}</div>,
-            ])}
-          </div>
+          <figure className="native exploration" aria-label="Disciplined Exploration and Investment">
+            <h4>Disciplined Exploration &amp; Investment</h4>
+            <div className="exp-dark">
+              <strong>Identify → Experiment → Validate</strong>
+            </div>
+            <svg className="connector" aria-hidden="true" viewBox="0 0 300 22">
+              <path
+                d="M150 0 V10 H50 V22 M150 10 V22 M150 10 H250 V22"
+                fill="none"
+                stroke="#a2a2a2"
+                strokeWidth={1.5}
+              />
+            </svg>
+            <div className="exp-paths">
+              <div>
+                <strong>Discontinue</strong>
+                <span>Learn and redeploy</span>
+              </div>
+              <div>
+                <strong>Adapt</strong>
+                <span>Refine and validate</span>
+              </div>
+              <div>
+                <strong>Accelerate</strong>
+                <span>Increase commitment</span>
+              </div>
+            </div>
+          </figure>
         </section>
 
         <section id="s09">
