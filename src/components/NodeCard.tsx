@@ -83,6 +83,7 @@ export function NodeCard({
         className,
       )}
       data-layer={node.layerId}
+      data-node={node.id}
       data-tier={node.tier}
       data-sector={sectors[0]}
       data-sector-2={sectors[1]}

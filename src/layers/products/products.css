@@ -503,6 +503,35 @@
   color: var(--text);
 }
 
+/* The "View Demo" call to action for products with an interactive demo
+   (src/demos/links.ts); mirrors the services website button. */
+.products-demo-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--s-2);
+  padding: 9px var(--s-4);
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--sector-synbio) 55%, transparent);
+  background: color-mix(in srgb, var(--sector-synbio) 12%, transparent);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.products-demo-link:hover {
+  border-color: var(--sector-synbio);
+  background: color-mix(in srgb, var(--sector-synbio) 22%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--sector-synbio) 22%, transparent);
+}
+
+.products-demo-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 /* ══════════════════════════════════════════════════════
    Gallery strip
    ══════════════════════════════════════════════════════ */

@@ -16,6 +16,7 @@ import { GatePage } from './pages/GatePage';
  */
 const AppShell = lazy(() => import('./shell/AppShell').then((m) => ({ default: m.AppShell })));
 const AdminApp = lazy(() => import('./admin/AdminApp'));
+const ReeDemo = lazy(() => import('./demos/ree/ReeDemo').then((m) => ({ default: m.ReeDemo })));
 
 /**
  * Every layer and node has a URL. Static segments (`/gate`, `/admin`) outrank
@@ -46,6 +47,14 @@ export function AppRoutes() {
               <AdminApp />
             </Suspense>
           </AdminGuard>
+        }
+      />
+      <Route
+        path="/demo/ree-bioseparation"
+        element={
+          <Suspense fallback={null}>
+            <ReeDemo />
+          </Suspense>
         }
       />
       <Route path="/" element={shell} />

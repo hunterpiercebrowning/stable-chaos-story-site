@@ -11,7 +11,7 @@ import {
   type SectorId,
   type ServiceNode,
 } from '../../data/types';
-import { HOLDINGS_EXAMPLES_CLICKABLE } from '../../lib/flags';
+import { HOLDINGS_EXAMPLES_CLICKABLE, isHoldingsExampleClickable } from '../../lib/flags';
 import { useLayerState } from '../helpers';
 import type { LayerViewProps } from '../types';
 import { CompanyLogo, ServicesNode } from '../services/ServicesNode';
@@ -125,9 +125,10 @@ export function HoldingsLayer({ layer, nodes, focusedId, onSelect }: LayerViewPr
   const examplesCollapsed = secondaries.length > 0 && secondaries.every(isCollapsed);
   const showOverview = examplesCollapsed && heroes > 0;
 
-  // The Examples cards open nothing while HOLDINGS_EXAMPLES_CLICKABLE is off;
-  // they keep their hover and focus styling, so the band reads unchanged.
-  const selectExample = HOLDINGS_EXAMPLES_CLICKABLE ? onSelect : noSelect;
+  // The Examples cards open nothing while HOLDINGS_EXAMPLES_CLICKABLE is off,
+  // except the ones listed in HOLDINGS_CLICKABLE_EXAMPLE_IDS; the rest keep
+  // their hover and focus styling, so the band reads unchanged.
+  const selectExample = (node: Node) => (isHoldingsExampleClickable(node.id) ? onSelect : noSelect);
 
   const offeringCount = bands.reduce((n, b) => n + b.offerings.length, 0);
   const productCount = bands.reduce((n, b) => n + b.products.length, 0);
@@ -249,7 +250,7 @@ export function HoldingsLayer({ layer, nodes, focusedId, onSelect }: LayerViewPr
                   node={node}
                   collapsed={isCollapsed(node)}
                   active={node.id === focusedId}
-                  onSelect={selectExample}
+                  onSelect={selectExample(node)}
                 />
               ))}
               {band.products.map((node) => (
@@ -258,7 +259,7 @@ export function HoldingsLayer({ layer, nodes, focusedId, onSelect }: LayerViewPr
                   node={node}
                   collapsed={isCollapsed(node)}
                   active={node.id === focusedId}
-                  onSelect={selectExample}
+                  onSelect={selectExample(node)}
                 />
               ))}
             </div>

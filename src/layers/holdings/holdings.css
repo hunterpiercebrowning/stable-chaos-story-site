@@ -184,3 +184,9 @@
 .products-bands[data-locked] .products-grid .node-card {
   cursor: default;
 }
+
+/* The exceptions in HOLDINGS_CLICKABLE_EXAMPLE_IDS open anyway; keep this list
+   in step with that one. */
+.products-bands[data-locked] .products-grid .node-card[data-node='rare-earth-biomining'] {
+  cursor: pointer;
+}

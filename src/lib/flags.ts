@@ -34,3 +34,14 @@ export const HIDDEN_LAYER_IDS: readonly string[] = ['background'];
  * products have their copy.
  */
 export const HOLDINGS_EXAMPLES_CLICKABLE = false;
+
+/**
+ * Examples cards that open even while HOLDINGS_EXAMPLES_CLICKABLE is off,
+ * because their focus view is ready. Rare Earth Biomining's focus card leads
+ * into the interactive bioseparation demo (`/demo/ree-bioseparation`).
+ */
+export const HOLDINGS_CLICKABLE_EXAMPLE_IDS: readonly string[] = ['rare-earth-biomining'];
+
+/** Whether an Examples card on Our Holdings opens its focus view. */
+export const isHoldingsExampleClickable = (id: string) =>
+  HOLDINGS_EXAMPLES_CLICKABLE || HOLDINGS_CLICKABLE_EXAMPLE_IDS.includes(id);

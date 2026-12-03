@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { FocusFrame } from '../../components/FocusFrame';
 import { Icon } from '../../components/Icon';
 import { SectorTag } from '../../components/SectorTag';
 import { StageTag } from '../../components/StageTag';
 import { VideoPlayer } from '../../components/VideoPlayer';
 import { getCopy, isProduct, placeholderGallery, placeholderImage } from '../../data';
+import { DEMO_PATH_BY_NODE } from '../../demos/links';
 import { cn } from '../../lib/cn';
 import type { FocusViewProps } from '../types';
 import { ProductsGallery } from './ProductsGallery';
@@ -83,6 +85,7 @@ export function ProductsFocus({ node, onClose }: FocusViewProps) {
     );
   }
 
+  const demoPath = DEMO_PATH_BY_NODE[node.id];
   const hasGallery = node.gallery.length > 0;
   const gallery = hasGallery ? node.gallery : placeholderGallery(node.id, sector, 0);
 
@@ -126,6 +129,12 @@ export function ProductsFocus({ node, onClose }: FocusViewProps) {
         bullets={copy.bullets}
         extras={
           <>
+            {demoPath ? (
+              <Link className="products-demo-link" to={demoPath}>
+                <Icon name="atom" size={15} />
+                View Demo
+              </Link>
+            ) : null}
             <VideoPlayer node={node} />
             <ProductsGallery images={gallery} placeholder={!hasGallery} onOpen={setLightbox} />
           </>
