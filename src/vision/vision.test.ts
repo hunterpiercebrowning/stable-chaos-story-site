@@ -93,8 +93,12 @@ describe('vision sections', () => {
       expect(s.nodeId).toBe(`vision-${s.id}`);
       expect(getVisionSectionByNodeId(s.nodeId)).toBe(s);
     }
-    expect(sectionLabel(getVisionSectionByNodeId('vision-s03')!)).toBe('03 · What We Believe');
-    expect(sectionLabel(getVisionSectionByNodeId('vision-home')!)).toBe('Overview');
+    // Ids are written into the events table and must never change. Titles are copy and may.
+    expect(VISION_SECTIONS.map((s) => s.id)).toEqual(['home', 's01', 's02', 's03', 's04', 's05', 's06', 's07', 's08', 's09']);
+    const s03 = getVisionSectionByNodeId('vision-s03')!;
+    expect(sectionLabel(s03)).toBe(`03 · ${s03.title}`);
+    const home = getVisionSectionByNodeId('vision-home')!;
+    expect(sectionLabel(home)).toBe(home.title);
     expect(getVisionSectionByNodeId('starling')).toBeUndefined();
   });
 });

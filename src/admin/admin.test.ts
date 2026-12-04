@@ -14,6 +14,7 @@ import {
 import { resolveExpiry } from './expiry';
 import { describeEvent, fmtDuration, layerTitle, nodeLayerTitle, nodeTitle, shortUa } from './format';
 import { mockCounts, mockRequest } from './mock';
+import { getVisionSectionByNodeId, sectionLabel } from '../vision/sections';
 
 const ev = (type: string, props: Record<string, unknown>, nodeId: string | null = null): AdminEvent => ({
   id: 1,
@@ -50,11 +51,14 @@ describe('describeEvent', () => {
   });
 });
 
+// Section titles are copy and may change (CLAUDE.md); these tests read them from the catalogue.
+const label = (id: string) => sectionLabel(getVisionSectionByNodeId(`vision-${id}`)!);
+
 describe('vision ids in the admin', () => {
   it('names the Vision & Strategy layer and its sections', () => {
-    expect(nodeTitle('vision-s03')).toBe('03 · What We Believe');
-    expect(nodeTitle('vision-home')).toBe('Overview');
-    expect(nodeTitle('vision-s09')).toBe('09 · Our Long-Term Vision');
+    expect(nodeTitle('vision-s03')).toBe(label('s03'));
+    expect(nodeTitle('vision-home')).toBe(label('home'));
+    expect(nodeTitle('vision-s09')).toBe(label('s09'));
     expect(layerTitle('vision')).toBe('Vision & Strategy');
     expect(nodeLayerTitle('vision-s03')).toBe('Vision & Strategy');
     expect(nodeLayerTitle('vision-home')).toBe('Vision & Strategy');
@@ -79,13 +83,13 @@ describe('vision ids in the admin', () => {
     };
     expect(line(ev('layer_view', { layerId: 'vision' }))).toBe('Viewed Vision & Strategy');
     expect(line(ev('node_focus', { layerId: 'vision', nodeId: 'vision-s03', via: 'scroll' }))).toBe(
-      'Focused 03 · What We Believe · via scroll',
+      `Focused ${label('s03')} · via scroll`,
     );
-    expect(line(ev('node_focus', { layerId: 'vision', nodeId: 'vision-home', via: 'nav' }))).toBe('Focused Overview · via nav');
+    expect(line(ev('node_focus', { layerId: 'vision', nodeId: 'vision-home', via: 'nav' }))).toBe(`Focused ${label('home')} · via nav`);
     expect(line(ev('node_blur', { layerId: 'vision', nodeId: 'vision-s03', dwellMs: 42_000 }))).toBe(
-      'Left 03 · What We Believe · after 42s',
+      `Left ${label('s03')} · after 42s`,
     );
-    expect(line(ev('heartbeat', { layerId: 'vision', nodeId: 'vision-s07' }))).toBe('Heartbeat · on 07 · Where We Focus');
+    expect(line(ev('heartbeat', { layerId: 'vision', nodeId: 'vision-s07' }))).toBe(`Heartbeat · on ${label('s07')}`);
     expect(describeEvent(ev('node_focus', { nodeId: 'vision-s03' })).nodeId).toBe('vision-s03');
   });
 });

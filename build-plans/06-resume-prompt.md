@@ -13,7 +13,7 @@ sections: Phase A local runtime, Phase B the launch).
 
 ## The shape of the thing
 
-- **`simple` is the live line.** Cloudflare Pages deploys it on every push to `origin/simple`.
+- **`main` is the live line** since 2026-12-03 (it was `simple` before; `simple` is retired at the same commit). Cloudflare Pages deploys it on every push to `origin/main`. Content editors publish with `npm run publish:content`; see `CLAUDE.md`.
   `main`, `full` and tag `full-v1` are all frozen at `88202c3` and archive the complex nine-layer
   version. Do not tune content on `main`. To lift something back out of the complex version:
   `git show full-v1:content/<file>.json`.
@@ -31,7 +31,7 @@ sections: Phase A local runtime, Phase B the launch).
 
 | | |
 |---|---|
-| Pages project | `stable-chaos-story-site`, Git-connected, production branch `simple` |
+| Pages project | `stable-chaos-story-site`, Git-connected, production branch `main` (switched from `simple` in the dashboard, 2026-12-03) |
 | Account | `10cf36af6dfbc2bb8d5417fb1415f538` (`hunter.pierce.browning@gmail.com`) |
 | D1 production | `stable-chaos-context` `65078d3c-d9df-4abc-90a5-5011b4f72304` |
 | D1 preview | `stable-chaos-context-preview` `b34e8ca3-ed71-4994-94f9-a65dacb1b0fb` |

@@ -11,6 +11,7 @@
     "typecheck": "tsc -b --noEmit",
     "lint": "oxlint",
     "test": "vitest run",
+    "publish:content": "node scripts/claude/publish.mjs",
     "db:migrate:local": "wrangler d1 migrations apply stable-chaos-context --local",
     "db:migrate:remote": "wrangler d1 migrations apply stable-chaos-context --remote",
     "seed": "node scripts/seed-link.mjs"
